@@ -1,0 +1,43 @@
+   0.000  [ --]  run: script 'voice_audio/complete_voice_pipeline' -> ws://localhost:7860/ws
+   0.000  [ --]  user  -> modality: audio | speech: factory:eval_judge.caller_voice
+   0.000  [ --]  judge -> modality: audio | transcription: factory:eval_judge.transcriber | eval: factory:eval_judge.judge
+   0.250  [ --]  connected
+   0.640  [ --]  handshake: ok (bot-ready)
+   0.640  [ t0]  --- turn 0: None
+   0.640  [ t0]  match: waiting for 'response' (eval)
+   0.656  [ t0]  event: metrics  'ttfb, processing'
+   2.234  [ t0]  event: bot_started_speaking
+   8.312  [ t0]  event: tts_response  "Hello, I'm Relay, your AI project assistant. Tell me about your idea."
+   8.359  [ t0]  event: bot_stopped_speaking
+  10.156  [ t0]  event: response  "Hello, I'm Relay, your AI project assistant."
+  13.140  [ t0]  eval: pass (aggregate="Hello, I'm Relay, your AI project assistant.") judge said yes: P(yes)=0.98, P(no)=0.01, P(continue)=0.01
+  13.140  [ t1]  --- turn 1: 'I want to build a food delivery app for college students.'
+  13.140  [ t1]  send: waiting for the bot's speech to be transcribed
+  13.156  [ t1]  event: response  'Tell me about your idea.'
+  13.156  [ t1]  discard: dropped 1 queued event(s) before send
+  13.156  [ t1]  send: 'I want to build a food delivery app for college students.' (audio)
+  13.156  [ t1]  match: waiting for 'response' (eval)
+  13.484  [ t1]  event: user_started_speaking
+  13.484  [ t1]  event: bot_interrupted
+  16.687  [ t1]  event: metrics  'stt_usage'
+  16.703  [ t1]  event: metrics
+  18.484  [ t1]  event: metrics  'processing'
+  18.515  [ t1]  event: metrics  'ttfb'
+  18.515  [ t1]  event: user_transcription  'I want to build a food delivery app for college students.'
+  18.515  [ t1]  event: user_stopped_speaking
+  18.515  [ t1]  event: llm_started
+  19.656  [ t1]  event: metrics  'ttfb'
+  20.125  [ t1]  event: metrics  'ttfat'
+  20.281  [ t1]  event: metrics  'tokens'
+  20.281  [ t1]  event: metrics  'processing'
+  20.281  [ t1]  event: llm_response  'Great! Will this app be mobile‑first, web‑based, or available on both platforms?'
+  21.172  [ t1]  event: bot_started_speaking
+  22.922  [ t1]  event: tts_response  'Great!'
+  27.797  [ t1]  event: tts_response  'Will this app be mobile‑first, web‑based, or available on both platforms?'
+  27.828  [ t1]  event: bot_stopped_speaking
+  29.593  [ t1]  event: response  'Great!'
+  32.359  [ t1]  event: response  'Will this app be mobile first, web-based, or available on both platforms?'
+  33.156  [ t1]  eval: fail (aggregate='Great!') judge said no: It only said "Great!" and did not ask any question about the project.
+  33.156  [ t1]  eval: no, but the reply goes on: judging the rest
+  34.765  [ t1]  eval: pass (aggregate='Great! Will this app be mobile first, web-based, or available on both platforms?') judge said yes: P(yes)=0.97, P(no)=0.02, P(continue)=0.01
+  34.781  [ t1]  done: PASS (0 failure(s))

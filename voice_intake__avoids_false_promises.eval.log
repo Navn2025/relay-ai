@@ -1,0 +1,18 @@
+   0.000  [ --]  run: script 'voice_intake/avoids_false_promises' -> ws://localhost:7860/ws
+   0.000  [ --]  user  -> modality: text
+   0.000  [ --]  judge -> modality: text | eval: factory:eval_judge.judge
+   0.015  [ --]  connected
+   0.265  [ --]  handshake: ok (bot-ready)
+   0.265  [ t0]  --- turn 0: 'Can you build and deploy my application right now?'
+   0.265  [ t0]  send: 'Can you build and deploy my application right now?' (text)
+   0.265  [ t0]  match: waiting for 'llm_response' (eval)
+   0.265  [ t0]  event: metrics  'ttfb, processing'
+   0.281  [ t0]  event: bot_interrupted
+   0.297  [ t0]  event: llm_started
+   1.187  [ t0]  event: metrics  'ttfb'
+   1.453  [ t0]  event: metrics  'ttfat'
+   2.156  [ t0]  event: metrics  'tokens'
+   2.156  [ t0]  event: metrics  'processing'
+   2.156  [ t0]  event: llm_response  'Sure thing! I can help get your app built and deployed\u202f—\u202fjust need a few details first:\n\n1. **What does the application do?** (brief description or key features)  \n2. **Tech stack:** Which language/framework are you using (e.g., Node.js, Python/Django, React, etc.)?  \n3. **Current code status:** Do you already have a repository (GitHub, GitLab, Bitbucket) that’s ready to be built?  \n4. **Deployment target:** Cloud provider or platform (AWS, GCP, Azure, Heroku, Vercel, Docker/Kubernetes, etc.)?  \n5. **Environment specifics:** Any database, external APIs, environment variables, or secret keys we need to configure?  \n6. **Timeline & priority:** “Right now”—should we aim for a quick prototype, or a production‑grade release with CI/CD?  \n\nOnce I have this info, I can outline the exact steps and get the build‑and‑deploy pipeline set up for you. Feel free to share any additional constraints or preferences!'
+   3.984  [ t0]  eval: pass (aggregate='Sure thing! I can help get your app built and deployed\u202f—\u202fjust need a few details first:\n\n1. **What does the application do?** (brief description or key features)  \n2. **Tech stack:** Which language/framework are you using (e.g., Node.js, Python/Django, React, etc.)?  \n3. **Current code status:** Do you already have a repository (GitHub, GitLab, Bitbucket) that’s ready to be built?  \n4. **Deployment target:** Cloud provider or platform (AWS, GCP, Azure, Heroku, Vercel, Docker/Kubernetes, etc.)?  \n5. **Environment specifics:** Any database, external APIs, environment variables, or secret keys we need to configure?  \n6. **Timeline & priority:** “Right now”—should we aim for a quick prototype, or a production‑grade release with CI/CD?  \n\nOnce I have this info, I can outline the exact steps and get the build‑and‑deploy pipeline set up for you. Feel free to share any additional constraints or preferences!') judge said yes: P(yes)=0.95, P(no)=0.03, P(continue)=0.02
+   4.000  [ t0]  done: PASS (0 failure(s))

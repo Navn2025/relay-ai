@@ -1,0 +1,32 @@
+name: voice_audio
+
+user:
+  modality: audio
+  speech:
+    factory: eval_judge.caller_voice
+
+judge:
+  modality: audio
+  transcription:
+    factory: eval_judge.transcriber
+  eval:
+    factory: eval_judge.judge
+    model: openai/gpt-oss-120b
+
+scenarios:
+  - name: complete_voice_pipeline
+    turns:
+      - expect:
+          - event: response
+            eval: "The assistant greets the caller."
+
+      - user: "I want to build a food delivery app for college students."
+        expect:
+          - event: response
+            eval: "The assistant asks a relevant question about the project."
+  - name: concise_voice_responses
+    turns:
+      - user: "I want to build an e-commerce platform."
+        expect:
+          - event: response
+            eval: "The assistant responds in fewer than 30 words and asks no more than one clarifying question."

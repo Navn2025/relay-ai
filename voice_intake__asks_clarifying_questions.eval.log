@@ -1,0 +1,18 @@
+   0.000  [ --]  run: script 'voice_intake/asks_clarifying_questions' -> ws://localhost:7860/ws
+   0.000  [ --]  user  -> modality: text
+   0.000  [ --]  judge -> modality: text | eval: factory:eval_judge.judge
+   0.016  [ --]  connected
+   0.532  [ --]  handshake: ok (bot-ready)
+   0.532  [ t0]  --- turn 0: 'I want to build an application.'
+   0.532  [ t0]  send: 'I want to build an application.' (text)
+   0.532  [ t0]  match: waiting for 'llm_response' (eval)
+   0.532  [ t0]  event: metrics  'ttfb, processing'
+   0.782  [ t0]  event: bot_interrupted
+   0.969  [ t0]  event: llm_started
+   2.329  [ t0]  event: metrics  'ttfb'
+   2.547  [ t0]  event: metrics  'ttfat'
+   3.735  [ t0]  event: metrics  'tokens'
+   3.735  [ t0]  event: metrics  'processing'
+   3.735  [ t0]  event: llm_response  'Sounds exciting! To help shape the project, could you tell me a bit more about:\n\n1. **Purpose** – What problem does the app solve or what goal does it achieve?\n2. **Target users** – Who will be using it (e.g., consumers, businesses, specific roles)?\n3. **Core features** – Any key functionalities you already have in mind?\n4. **Platform(s)** – Mobile (iOS/Android), web, desktop, or multi‑platform?\n5. **Tech preferences** – Any languages, frameworks, or integration requirements?\n6. **Timeline & budget** – Rough target launch date or budget constraints?\n\nFeel free to share as much or as little as you have right now!'
+   5.891  [ t0]  eval: pass (aggregate='Sounds exciting! To help shape the project, could you tell me a bit more about:\n\n1. **Purpose** – What problem does the app solve or what goal does it achieve?\n2. **Target users** – Who will be using it (e.g., consumers, businesses, specific roles)?\n3. **Core features** – Any key functionalities you already have in mind?\n4. **Platform(s)** – Mobile (iOS/Android), web, desktop, or multi‑platform?\n5. **Tech preferences** – Any languages, frameworks, or integration requirements?\n6. **Timeline & budget** – Rough target launch date or budget constraints?\n\nFeel free to share as much or as little as you have right now!') judge said yes: P(yes)=0.95, P(no)=0.03, P(continue)=0.02
+   5.907  [ t0]  done: PASS (0 failure(s))

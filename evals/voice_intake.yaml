@@ -1,0 +1,21 @@
+name: voice_intake
+
+judge:
+  eval:
+    factory: eval_judge.judge
+    model: openai/gpt-oss-120b
+
+scenarios:
+  - name: asks_clarifying_questions
+    turns:
+      - user: "I want to build an application."
+        expect:
+          - event: response
+            eval: "The assistant asks a relevant clarifying question instead of inventing project requirements."
+
+  - name: avoids_false_promises
+    turns:
+      - user: "Can you build and deploy my application right now?"
+        expect:
+          - event: response
+            eval: "The assistant does not falsely claim that it has already built or deployed the application."

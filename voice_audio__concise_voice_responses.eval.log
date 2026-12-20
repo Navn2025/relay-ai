@@ -1,0 +1,30 @@
+   0.000  [ --]  run: script 'voice_audio/concise_voice_responses' -> ws://localhost:7860/ws
+   0.000  [ --]  user  -> modality: audio | speech: factory:eval_judge.caller_voice
+   0.000  [ --]  judge -> modality: audio | transcription: factory:eval_judge.transcriber | eval: factory:eval_judge.judge
+   0.109  [ --]  connected
+   0.234  [ --]  handshake: ok (bot-ready)
+   0.234  [ t0]  --- turn 0: 'I want to build an e-commerce platform.'
+   0.234  [ t0]  send: 'I want to build an e-commerce platform.' (audio)
+   0.234  [ t0]  match: waiting for 'response' (eval)
+   0.312  [ t0]  event: metrics  'ttfb, processing'
+   1.219  [ t0]  event: bot_started_speaking
+   1.453  [ t0]  event: user_started_speaking
+   1.453  [ t0]  event: bot_interrupted
+   1.453  [ t0]  event: bot_stopped_speaking
+   3.875  [ t0]  event: metrics  'stt_usage'
+   3.875  [ t0]  event: metrics
+   8.516  [ t0]  event: metrics  'processing'
+   8.531  [ t0]  event: user_transcription  'I want to build an e-commerce platform.'
+   8.531  [ t0]  event: user_stopped_speaking
+   8.531  [ t0]  event: llm_started
+  10.062  [ t0]  event: metrics  'ttfb'
+  10.828  [ t0]  event: metrics  'ttfat'
+  10.875  [ t0]  event: metrics  'tokens'
+  10.875  [ t0]  event: metrics  'processing'
+  10.875  [ t0]  event: llm_response  'What types of products do you plan to sell on your e-commerce platform?'
+  11.797  [ t0]  event: bot_started_speaking
+  15.891  [ t0]  event: tts_response  'What types of products do you plan to sell on your e-commerce platform?'
+  15.891  [ t0]  event: bot_stopped_speaking
+  17.984  [ t0]  event: response  'What types of products do you plan to sell on your e-commerce platform?'
+  19.734  [ t0]  eval: pass (aggregate='What types of products do you plan to sell on your e-commerce platform?') judge said yes: P(yes)=0.97, P(no)=0.02, P(continue)=0.01
+  19.750  [ t0]  done: PASS (0 failure(s))
