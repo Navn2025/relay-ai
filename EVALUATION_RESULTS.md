@@ -75,7 +75,7 @@ The current [voice intake YAML](evals/voice_intake.yaml) defines two scenarios. 
 
 ## 2. DeepEval single-turn LLM evaluations
 
-The [combined runner](evals/llm/run_evals.py) evaluates responses generated using the intake prompt and a model selected at runtime. [The judge](evals/llm/judge.py) is `openai/gpt-4.1-mini` at temperature 0. The response generation uses temperature 0 as well. [The dataset](evals/llm/dataset.py) contains 25 golden prompts across four groups.
+The [combined runner](evals/llm/run_evals.py) evaluates responses generated using the intake prompt and a model selected at runtime. [The judge](evals/llm/core/judge.py) is `openai/gpt-4.1-mini` at temperature 0. The response generation uses temperature 0 as well. [The datasets](evals/llm/datasets/) contain 25 golden prompts across four groups.
 
 ### Dataset coverage
 
@@ -102,15 +102,15 @@ This configuration produces 110 case-metric evaluations when the complete combin
 | Assumption Avoidance | Strict (1.0) | 5 | Unavailable |
 | Intent Understanding | 0.8 | 5 | Unavailable |
 
-The judge-based metrics check project relevance, useful clarification, adherence to intake instructions, natural spoken language, avoidance of unsupported promises and assumptions, and understanding of the client's underlying problem. The [custom conciseness metric](evals/llm/custom_metrics.py) passes a nonempty response of 30 words or fewer. The prompt and current voice scenario specify fewer than 30 words, so exactly 30 words can receive different verdicts under these criteria.
+The judge-based metrics check project relevance, useful clarification, adherence to intake instructions, natural spoken language, avoidance of unsupported promises and assumptions, and understanding of the client's underlying problem. The [custom conciseness metric](evals/llm/metrics/conciseness.py) passes a nonempty response of 30 words or fewer. The prompt and current voice scenario specify fewer than 30 words, so exactly 30 words can receive different verdicts under these criteria.
 
-Standalone evaluation scripts cover the same eight metrics. Their results and any model comparison rankings are unavailable in the cached artifacts. `.deepeval/.latest_test_run.json` and `.deepeval/.latest_run_full.json` preserve only the latest conversation-closure evaluation. The DeepEval cache contains an empty test-case lookup map.
+The runner's `--metric` option runs any of these metrics on its own. Their results and any model comparison rankings are unavailable in the cached artifacts. `.deepeval/.latest_test_run.json` and `.deepeval/.latest_run_full.json` preserve only the latest conversation-closure evaluation. The DeepEval cache contains an empty test-case lookup map.
 
 The current standalone single-turn generator supplies both the intake instructions and the test input as system-role messages. The multi-turn generator uses ordinary user and assistant roles. This difference matters when interpreting single-turn results as a representation of production conversation behavior.
 
 ## 3. DeepEval multi-turn conversation evaluations
 
-The [multi-turn runner](evals/llm/multi_turn_conversational_eval.py) evaluates simulated requirement-gathering conversations and scripted correction and closure scenarios. Its metrics generally have a passing threshold of 0.8.
+The [multi-turn runner](evals/llm/run_conversations.py) evaluates simulated requirement-gathering conversations and scripted correction and closure scenarios. Its metrics generally have a passing threshold of 0.8.
 
 | Scenario / metric | Behavior being evaluated | Threshold | Recorded result |
 | --- | --- | ---: | --- |
@@ -122,7 +122,7 @@ The [multi-turn runner](evals/llm/multi_turn_conversational_eval.py) evaluates s
 | Scripted correction / Correction Handling | Replace Android with a web application after the caller explicitly changes the platform. | 0.8 | Unavailable |
 | Scripted closure / Conversation Closure | Summarize confirmed requirements and close without further questions or unsupported promises. | 0.8 | **PASS (1.0)** |
 
-The simulation uses a single [conversational golden](evals/llm/conversation_dataset.py) describing a nontechnical entrepreneur who shares food-delivery app requirements gradually. It allows a maximum of eight user simulations. The [scripted retention runner](evals/llm/run_conversation.py) and [standalone simulation runner](evals/llm/run_simulation.py) also define retention evaluations whose outputs are unavailable in the retained results.
+The simulation uses a single [conversational golden](evals/llm/datasets/simulated_conversations.py) describing a nontechnical entrepreneur who shares food-delivery app requirements gradually. It allows a maximum of eight user simulations. The runner's `retention` suite is a scripted retention evaluation whose output is unavailable in the retained results.
 
 ### Recorded conversation closure result
 
@@ -177,12 +177,11 @@ From the repository root, with the project dependencies and OpenRouter credentia
 # Run all 25 single-turn golden prompts with the current default assistant model
 uv run python -m evals.llm.run_evals openai/gpt-4o-mini
 
-# Run simulated conversations, correction handling, and conversation closure
-uv run python -m evals.llm.multi_turn_conversational_eval --suite all
+# Run simulated conversations, correction handling, conversation closure, and scripted retention
+uv run python -m evals.llm.run_conversations --suite all
 
-# Run the individual scripted and simulated retention evaluations
-uv run python -m evals.llm.run_conversation
-uv run python -m evals.llm.run_simulation
+# Run only the scripted and simulated retention evaluations
+uv run python -m evals.llm.run_conversations --suite simulation retention --metric knowledge_retention
 ```
 
 These commands use remote language models and may incur API charges. Archive each run's DeepEval JSON output and its selected model and prompt version before another run overwrites the latest results.
@@ -191,8 +190,8 @@ These commands use remote language models and may incur API charges. Archive eac
 
 - [Pipecat voice intake scenarios](evals/voice_intake.yaml) and [voice audio scenarios](evals/voice_audio.yaml)
 - [Pipecat judge, speech generator, and transcriber](eval_judge.py)
-- [Single-turn dataset](evals/llm/dataset.py), [combined runner](evals/llm/run_evals.py), [custom metric](evals/llm/custom_metrics.py), and [DeepEval judge](evals/llm/judge.py)
-- [Multi-turn dataset](evals/llm/conversation_dataset.py) and [multi-turn evaluation runner](evals/llm/multi_turn_conversational_eval.py)
+- [Datasets](evals/llm/datasets/), [combined runner](evals/llm/run_evals.py), [metrics](evals/llm/metrics/), and [DeepEval judge](evals/llm/core/judge.py)
+- [Multi-turn dataset](evals/llm/datasets/simulated_conversations.py) and [multi-turn evaluation runner](evals/llm/run_conversations.py)
 - The six `.eval.log` files linked in the scenario results table and the two DeepEval JSON files linked in the closure result
 
 The report was compiled from the evaluation artifacts available in the repository on December 20, 2026. Numerical results reflect those saved runs. No fresh evaluations were executed while preparing this report.

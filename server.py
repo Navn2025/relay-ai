@@ -87,6 +87,8 @@ async def media_stream(websocket: WebSocket):
         params=FastAPIWebsocketParams(
             audio_in_enabled=True,
             audio_out_enabled=True,
+            # Twilio plays 8 kHz. Without this, every chunk is resampled twice.
+            audio_out_sample_rate=8000,
             add_wav_header=False,
             serializer=serializer
         )

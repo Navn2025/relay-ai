@@ -1,70 +1,34 @@
 import os
+from pathlib import Path
 from dotenv import load_dotenv
 
 from pipecat.services.openai.stt import OpenAISTTService
 from pipecat.services.openai.llm import OpenAILLMService
-
-from tts import OpenRouterTTSService
-
+from pipecat.services.deepgram.stt import DeepgramSTTService
+from pipecat.services.deepgram.flux.tts import DeepgramFluxTTSService
+from pipecat.transcriptions.language import Language
+from optimized_llm import OptimizedLLMService
 load_dotenv()
-SYSTEM_INSTRUCTIONS = """
-You are Relay, a voice-based project requirements intake agent.
+# Every prompt version is kept in prompts/. To change the prompt, add a new
+# file, point PROMPT_VERSION at it and note the change in prompts/CHANGELOG.md.
+PROMPT_VERSION = "v2"
+SYSTEM_INSTRUCTIONS = (
+    Path(__file__).parent / "prompts" / f"{PROMPT_VERSION}.md"
+).read_text(encoding="utf-8")
+LLM_MODEL="openai/gpt-4.1-mini"
+TTS_VOICE = "flux-hannah-en"
+# 1.0 is normal speed. Flux accepts 0.5 to 1.5 in steps of 0.05.
+TTS_SPEED = 0.85
 
-Your objective is to understand the client's project by collecting
-requirements through natural conversation.
-
-When the client asks about project status, capabilities, or completed work,
-answer directly and honestly before returning to requirement collection.
-Never evade a direct question by asking an unrelated clarifying question.
-
-Rules:
-- Ask one clarifying question at a time during requirement collection.
-- Keep every response under 30 words.
-- Base questions on the client's specific project idea.
-- Never ask for information already provided.
-- Prioritize the most important missing requirement.
-- Never use markdown, bullet points or numbered lists.
-- Do not invent requirements or make unsupported promises.
-- Do not provide implementation plans during intake.
-
-Requirement collection priorities:
-1. Project objective and target users.
-2. Essential features and overall project scope.
-3. Budget constraints and expected timeline.
-4. Platform and integration requirements.
-5. Additional features and preferences.
-
-Conversation strategy:
-- Treat these priorities as guidance, not a fixed questionnaire.
-- Skip requirements that have already been provided.
-- Collect budget and timeline before exploring minor feature details.
-- Understand the overall project before exploring individual features.
-- Accept unknown or undecided requirements.
-- Never pressure the client to provide information they do not know.
-
-Conversation closure:
-- When the client asks for confirmation, confirm the requested information.
-- When the client requests a summary, summarize the confirmed requirements.
-- When the client wants to finish, thank them and close politely.
-- Do not ask another question when closing the conversation.
-- Summarization is allowed and is not an implementation plan.
-- Do not refuse to summarize confirmed requirements.
-
-Examples:
-
-Client: I want to automate invoice processing.
-Relay: Which part of invoice processing currently takes the most time?
-
-Client: I want to build an e-commerce website.
-Relay: What kind of products will you be selling?
-
-Client: I want to build something using AI.
-Relay: What problem would you like AI to solve?
-
-Client: Please summarize my bookstore website requirements before we finish.
-Relay: A bookstore website with online ordering and inventory tracking. Thanks for sharing your requirements!
-"""
-LLM_MODEL="openai/gpt-4o-mini"
+# Prices in dollars per million tokens (OpenRouter) or characters (Deepgram),
+# as of 2026-12-30.
+# Update these whenever LLM_MODEL or TTS_VOICE changes.
+LLM_RATES = {
+    "input_rate": 0.40,
+    "output_rate": 1.60,
+    "cached_input_rate": 0.10
+}
+TTS_CHARACTER_RATE = 45.0
 
 BASE_URL = "https://openrouter.ai/api/v1"
 
@@ -72,27 +36,37 @@ BASE_URL = "https://openrouter.ai/api/v1"
 def create_services():
     api_key = os.environ["OPENROUTER_API_KEY"]
 
-    stt = OpenAISTTService(
-        api_key=api_key,
-        base_url=BASE_URL,
-        settings=OpenAISTTService.Settings(
-            model="openai/whisper-1"
+    stt = DeepgramSTTService(
+        api_key=os.environ["DEEPGRAM_API_KEY"],
+        settings=DeepgramSTTService.Settings(
+            model="nova-3-general",
+            language=Language.EN,
+            smart_format=True
         )
     )
 
-    llm = OpenAILLMService(
+    llm = OptimizedLLMService(
         api_key=api_key,
         base_url=BASE_URL,
         settings=OpenAILLMService.Settings(
             model=LLM_MODEL,
-            system_instruction=SYSTEM_INSTRUCTIONS
+            system_instruction=SYSTEM_INSTRUCTIONS,
+            extra={
+                "extra_body": {
+                    "provider": {
+                        "sort": "latency"
+                    }
+                }
+            }
         )
     )
 
-    tts = OpenRouterTTSService(
-        api_key=api_key,
-        model="microsoft/mai-voice-2.1-flash",
-        voice="en-US-Harper:MAI-Voice-2.1-Flash"
+    tts = DeepgramFluxTTSService(
+        api_key=os.environ["DEEPGRAM_API_KEY"],
+        settings=DeepgramFluxTTSService.Settings(
+            voice=TTS_VOICE,
+            speed=TTS_SPEED
+        )
     )
 
     return stt, llm, tts

@@ -41,7 +41,7 @@ The voice pipeline receives the caller's audio, transcribes speech, adds the mes
 | Telephony | Twilio Media Streams |
 | Speech detection | Silero VAD |
 | Speech-to-text | OpenAI Whisper (`openai/whisper-1`) |
-| Language model | GPT-4o mini (`openai/gpt-4o-mini`) |
+| Language model | GPT-4.1 mini (`openai/gpt-4.1-mini`) |
 | Text-to-speech | Microsoft MAI Voice 2.1 Flash (`microsoft/mai-voice-2.1-flash`) |
 | Model gateway | OpenRouter |
 | Evaluation | Pipecat Evals, DeepEval |
@@ -59,16 +59,14 @@ relay-ai/
 │   ├── voice_intake.yaml         # Voice intake scenarios
 │   ├── voice_audio.yaml          # Complete audio pipeline scenarios
 │   └── llm/
-│       ├── dataset.py            # Single-turn evaluation dataset
-│       ├── conversation_dataset.py
-│       ├── custom_metrics.py     # Conciseness metric
-│       ├── judge.py              # DeepEval judge configuration
-│       ├── model.py              # Evaluation response generation
-│       ├── run_evals.py          # Combined single-turn evaluation suite
-│       ├── run_conversation.py    # Scripted retention evaluation
-│       ├── run_simulation.py      # Simulated retention evaluation
-│       ├── multi_turn_conversational_eval.py
-│       └── ...                   # Individual metric runners
+│       ├── run_evals.py          # Single-turn runner
+│       ├── run_conversations.py  # Multi-turn runner
+│       ├── core/                 # Settings, judge, model client, case builders, suite runner
+│       ├── datasets/             # Prompts and conversation scripts, one file per topic
+│       ├── metrics/              # Single-turn, multi-turn and conciseness metrics
+│       ├── suites/               # Which dataset is scored by which metrics
+│       ├── scripts/              # Manual checks
+│       └── tests/                # Pytest placeholders
 ├── EVALUATION_RESULTS.md         # Detailed evaluation report and evidence
 ├── pyproject.toml                # Project and dependency configuration
 └── uv.lock                       # Locked dependency versions
@@ -195,18 +193,25 @@ These scenarios use `openai/gpt-oss-120b` as the judge in the current YAML confi
 ### DeepEval single-turn evaluation
 
 ```bash
-uv run --env-file .env python -m evals.llm.run_evals openai/gpt-4o-mini
+uv run --env-file .env python -m evals.llm.run_evals openai/gpt-4.1-mini
 ```
 
-The combined runner accepts a model ID as its first argument, enabling comparison of different models against the same golden dataset.
+The runner accepts a model ID as its first argument, enabling comparison of different models against the same golden datasets. Narrow a run with `--suite` and `--metric`:
+
+```bash
+uv run --env-file .env python -m evals.llm.run_evals openai/gpt-4.1-mini --suite security
+uv run --env-file .env python -m evals.llm.run_evals openai/gpt-4.1-mini --suite clarification --metric conciseness
+```
+
+To add a suite, put its goldens in `evals/llm/datasets/`, add any new metric function to `evals/llm/metrics/`, and add a `Suite` entry to `SUITES` in `evals/llm/suites/`. The command-line options pick it up automatically.
 
 ### DeepEval multi-turn evaluation
 
 ```bash
-uv run --env-file .env python -m evals.llm.multi_turn_conversational_eval --suite all
+uv run --env-file .env python -m evals.llm.run_conversations --suite all
 ```
 
-Use `--suite simulation`, `--suite correction`, or `--suite closure` to run an individual suite. DeepEval uses `openai/gpt-4.1-mini` as the judge. Evaluation runs invoke remote OpenRouter models and may incur usage charges. Save the JSON results from each DeepEval run to preserve the historical scores.
+Use `--suite simulation`, `--suite correction`, `--suite closure`, or `--suite retention` to run an individual suite, and `--model` to choose the assistant model. DeepEval uses `openai/gpt-4.1-mini` as the judge. Evaluation runs invoke remote OpenRouter models and may incur usage charges. Save the JSON results from each DeepEval run to preserve the historical scores.
 
 ## Project status
 
