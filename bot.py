@@ -21,12 +21,21 @@ from pipecat.turns.user_stop import TurnAnalyzerUserTurnStopStrategy
 from pipecat.turns.user_turn_strategies import UserTurnStrategies
 from observers.usage_observer import UsageObserver
 from services import create_services, LLM_RATES, TTS_CHARACTER_RATE
-
+from memory.stm_processor import STMProcessor
+from reply_reminder import ReplyReminder
 # When the turn model thinks the caller isn't finished, reply after this much
 # silence anyway. Pipecat's default is 3 seconds. Lower is faster, but cuts in
 # on callers who pause to think.
 TURN_SILENCE_SECS = 1.0
 
+
+import os
+
+ENABLE_STM = os.getenv("ENABLE_STM", "true").lower() == "true"
+
+STM_TOKEN_BUDGET = int(
+    os.getenv("STM_TOKEN_BUDGET", "1000")
+)
 
 def create_turn_strategies(silence_secs=TURN_SILENCE_SECS):
     return UserTurnStrategies(
@@ -51,10 +60,17 @@ async def run_agent(transport):
             user_turn_strategies=create_turn_strategies()
         )
     )
-    pipeline=Pipeline([
+    reply_reminder = ReplyReminder()
+    stm_processor = STMProcessor(
+        token_budget=STM_TOKEN_BUDGET
+    )
+
+    pipeline = Pipeline([
         transport.input(),
         stt,
         user_aggregator,
+        *([stm_processor] if ENABLE_STM else []),
+        reply_reminder,
         llm,
         tts,
         transport.output(),
@@ -112,23 +128,55 @@ async def run_agent(transport):
         stt_hourly_rate=0.29,
         tts_character_rate=TTS_CHARACTER_RATE
     )
-    total = cost["total_cost"]
+
+    memory_usage = stm_processor.memory.manager.estimate_cost(
+        **LLM_RATES
+    )
+
+    memory_cost = memory_usage["total_cost"]
+
+    follow_up_cost = reply_reminder.checker.estimate_cost(**LLM_RATES)
+
+    total = cost["total_cost"] + memory_cost + follow_up_cost
+
+    memory_tokens = (
+        memory_usage["input_tokens"]
+        + memory_usage["output_tokens"]
+    )
 
     print("\n========== CALL COST REPORT ==========")
 
-    print(f"LLM Tokens: {usage['total_tokens']}")
-    print(f"Cached Tokens: {usage['cached_tokens']}")
+    print(f"Conversation LLM Tokens: {usage['total_tokens']}")
+    print(f"Conversation Cached Tokens: {usage['cached_tokens']}")
+
+    print(f"Memory LLM Requests: {memory_usage['requests']}")
+    print(f"Memory LLM Tokens: {memory_tokens}")
+    print(f"Memory Cached Tokens: {memory_usage['cached_tokens']}")
+
     print(f"STT Duration: {usage['stt_seconds']:.2f}s")
     print(f"TTS Characters: {usage['tts_characters']}")
 
-    for service in ["stt", "llm", "tts"]:
-        amount = cost[f"{service}_cost"]
+    service_costs = {
+        "STT": cost["stt_cost"],
+        "Conversation LLM": cost["llm_cost"],
+        "TTS": cost["tts_cost"],
+        "Memory LLM": memory_cost,
+        "Skipped Question LLM": follow_up_cost
+    }
+
+    for service, amount in service_costs.items():
+
         percentage = amount / total * 100 if total else 0
 
         print(
-            f"{service.upper()}: "
+            f"{service}: "
             f"${amount:.6f} ({percentage:.2f}%)"
         )
+
+    print(
+        f"Combined LLM Tokens: "
+        f"{usage['total_tokens'] + memory_tokens}"
+    )
 
     print(f"Total Estimated Cost: ${total:.6f}")
     print("======================================")

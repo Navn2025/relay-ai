@@ -53,6 +53,10 @@ relay-ai/
 ├── bot.py                        # Voice pipeline and transport setup
 ├── server.py                     # Twilio webhook and media-stream server
 ├── services.py                   # Intake prompt and STT, LLM, TTS configuration
+├── pronunciation.py              # How the voice says names and terms (IPA)
+├── language_router.py            # Picks the English or Hindi voice per reply
+├── reply_reminder.py             # Tells the LLM which language to reply in
+├── skipped_questions.py          # Notices questions the caller overlooked
 ├── tts.py                        # Streaming OpenRouter text-to-speech service
 ├── eval_judge.py                 # Pipecat judge and audio service factories
 ├── evals/
