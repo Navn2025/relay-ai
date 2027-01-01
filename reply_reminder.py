@@ -11,6 +11,7 @@ from skipped_questions import (
     FOLLOW_UP,
     HINDI_EXAMPLE,
     LINE_CHECK,
+    NEW_PROJECT,
     WRAPPING_UP,
     SkippedQuestionChecker,
     asks_again,
@@ -171,9 +172,11 @@ class ReplyReminder(FrameProcessor):
     question. If so, she asks it once more on her next turn.
     """
 
-    def __init__(self):
+    def __init__(self, project_id_getter = None):
         super().__init__()
         self.checker = SkippedQuestionChecker()
+        self._project_id_getter = project_id_getter
+        self._last_project_id = None
         # Kept for the whole call, because older messages get compacted away.
         self._caller_gender = None
         self._skipped_question = None
@@ -182,6 +185,17 @@ class ReplyReminder(FrameProcessor):
         # Relay's message that asked a question for the second and last time.
         self._asked_twice = None
         self._check_task = None
+
+    async def reset_project_state(self):
+
+        if self._check_task:
+            await self.cancel_task(self._check_task)
+            self._check_task = None
+
+        self._skipped_question = None
+        self._follow_up_after = None
+        self._asked_twice = None
+
 
     async def _check(self, question, reply):
         try:
@@ -193,6 +207,13 @@ class ReplyReminder(FrameProcessor):
 
     async def _question_to_follow_up(self, messages):
         said, reply = last_exchange(messages)
+        if NEW_PROJECT.search(reply):
+            # Her earlier questions were about the project they just left.
+            if self._check_task:
+                await self.cancel_task(self._check_task)
+                self._check_task = None
+            self._follow_up_after = self._skipped_question = None
+            return None
         if self._follow_up_after is not None:
             # The caller spoke again before Relay could reply, so still ask.
             if said == self._follow_up_after:
@@ -238,21 +259,53 @@ class ReplyReminder(FrameProcessor):
         await super().cleanup()
 
     async def process_frame(self, frame, direction):
+
         await super().process_frame(frame, direction)
-        if isinstance(frame, LLMContextFrame) and direction == FrameDirection.DOWNSTREAM:
+
+        if (
+            isinstance(frame, LLMContextFrame)
+            and direction == FrameDirection.DOWNSTREAM
+        ):
+
             context = frame.context
+
             self._caller_gender = caller_gender(
-                context.messages, self._caller_gender
+                context.messages,
+                self._caller_gender
             )
-            skipped = await self._question_to_follow_up(context.messages)
+
+            project_changed = False
+
+            if self._project_id_getter is not None:
+
+                project_id = self._project_id_getter()
+
+                if project_id != self._last_project_id:
+
+                    await self.reset_project_state()
+
+                    self._last_project_id = project_id
+                    project_changed = True
+
+            skipped = None
+
+            if not project_changed:
+
+                skipped = await self._question_to_follow_up(
+                    context.messages
+                )
+
             frame = replace(
                 frame,
                 context=LLMContext(
                     messages=with_reminder(
-                        context.messages, self._caller_gender, skipped
+                        context.messages,
+                        self._caller_gender,
+                        skipped
                     ),
                     tools=context.tools,
-                    tool_choice=context.tool_choice,
-                ),
+                    tool_choice=context.tool_choice
+                )
             )
+
         await self.push_frame(frame, direction)

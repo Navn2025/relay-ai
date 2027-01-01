@@ -15,9 +15,10 @@ Reply with one word:
   indirect answer counts, and so do yes, no, "I don't know", "later", a refusal,
   or pointing out that they already said it.
 - OTHER: the client asked something, corrected the agent, asked for a summary,
-  paused, ended the call or said they are finished. Also use this when the
-  question was not about a project detail, like "What's on your mind?" or
-  "Anything else?".
+  paused, ended the call, said they are finished, or wants to talk about a
+  different project instead. Also use this when the
+  question was not about a project detail, like "What's on your mind?",
+  "Anything else?" or which project they are calling about.
 - SKIPPED: the client only gave some other information, and someone reading
   their words still has no idea of the answer to the question.
 
@@ -36,6 +37,17 @@ WRAPPING_UP = re.compile(
     r"\b(?:good\s?bye|bye|talk (?:to you )?(?:later|soon)|(?:have|got) to (?:go|run)"
     r"|gotta (?:go|run)|sum\b.{0,20}\bup|summar\w+|recap|alvida)\b"
     r"|अलविदा|बाय|सारांश|फिर बात कर|रखता हूँ|रखती हूँ",
+    re.IGNORECASE,
+)
+# The caller has moved to a different project, so questions about the last one no
+# longer matter. A false match only costs one follow-up.
+NEW_PROJECT = re.compile(
+    r"\b(?:another|different|new|separate|other|second)\s+(?:project|idea)\b"
+    r"|\b(?:build|make|create|do|want|need)\s+something\s+(?:else|different|new)\b"
+    r"|\b(?:(?:kuch|koi)\s+(?:aur|alag|naya)\s+(?:\w+\s+)?bana\w*"
+    r"|(?:doosra|dusra|naya|alag|ek aur)\s+(?:project|idea))\b"
+    r"|(?:कुछ|कोई)\s+(?:और|अलग|नया|दूसरा)\s+(?:\S+\s+)?बना"
+    r"|(?:दूसरा|दूसरे|नया|नए|अलग|एक और)\s+(?:project|idea|प्रोजेक्ट|आइडिया)",
     re.IGNORECASE,
 )
 # The caller is only checking the line, not passing over a question.

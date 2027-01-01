@@ -9,12 +9,14 @@ from working_memory import WorkingMemoryManager
 
 class IncrementalMemory:
 
-    def __init__(self, token_budget=1000):
+    def __init__(self, token_budget=1000,initial_memory = None):
+
+        self.initial_memory = deepcopy(initial_memory)
 
         self.window = ShortTermMemory(token_budget)
         self.manager = WorkingMemoryManager()
 
-        self.memory = None
+        self.memory = deepcopy(initial_memory)
         self.compacted_prefix = []
 
         self.pending_task = None
@@ -29,7 +31,7 @@ class IncrementalMemory:
         # Invalidate memory if previous messages changed.
         if older[:len(self.compacted_prefix)] != self.compacted_prefix:
 
-            self.memory = None
+            self.memory = deepcopy(self.initial_memory)
             self.compacted_prefix = []
 
         # Collect completed background extraction.
@@ -132,7 +134,7 @@ class IncrementalMemory:
             transcript[:len(self.compacted_prefix)]
             != self.compacted_prefix
         ):
-            self.memory = None
+            self.memory = deepcopy(self.initial_memory)
             self.compacted_prefix = []
 
         # Identify remaining uncompacted messages.
